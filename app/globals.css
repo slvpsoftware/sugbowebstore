@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Tailwind v4 Custom Theme Configuration */
+@theme {
+  /* Custom colors */
+  --color-primary-blue: #3b82f6;
+  --color-dark-slate: #1e293b;
+  --color-slate-gray: #64748b;
+  --color-light-gray: #f1f5f9;
+  --color-success-green: #10b981;
+  --color-error-red: #ef4444;
+
+  /* Custom spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-base: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Custom border radius */
+  --radius-button: 8px;
+  --radius-input: 6px;
+  --radius-card: 12px;
+  --radius-image: 8px;
+
+  /* Font family */
+  --font-family-sans: Inter, system-ui, -apple-system, sans-serif;
+}
+
+/* Legacy CSS variables for backward compatibility */
+:root {
+  --primary-blue: #3b82f6;
+  --dark-slate: #1e293b;
+  --slate-gray: #64748b;
+  --light-gray: #f1f5f9;
+  --success-green: #10b981;
+  --error-red: #ef4444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  color: var(--dark-slate);
+  background-color: #ffffff;
+}
+
+/* Button defaults */
+button {
+  min-height: 44px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Input defaults */
+input,
+textarea {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 16px;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+}
+
+/* Card defaults */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+
+/* Image defaults */
+img {
+  border-radius: 8px;
+}

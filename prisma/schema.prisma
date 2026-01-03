@@ -1,0 +1,81 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Users table - Business owners who create catalogs
+model User {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  passwordHash    String   @map("password_hash") 
+  businessName    String   @map("business_name")
+  username        String   @unique // For catalog URL: /c/[username]
+  inviteCodeUsed  String   @map("invite_code_used")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  products       Product[]
+  analytics      Analytics[]
+  inviteCodesCreated InviteCode[] @relation("CreatedBy")
+  inviteCode     InviteCode?  @relation("UsedBy", fields: [inviteCodeUsed], references: [code])
+
+  @@map("users")
+}
+
+// Products table - Items in the catalog
+model Product {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  description String?  @db.Text
+  images      String[] // Array of image URLs
+  orderIndex  Int      @default(0) @map("order_index")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analytics Analytics[]
+
+  @@map("products")
+  @@index([userId])
+  @@index([userId, isActive])
+}
+
+// Invite Codes table - Control registration access
+model InviteCode {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  createdBy String?   @map("created_by")
+  isUsed    Boolean   @default(false) @map("is_used")
+  usedBy    String?   @unique @map("used_by")
+  createdAt DateTime  @default(now()) @map("created_at")
+  usedAt    DateTime? @map("used_at")
+
+  creator User?  @relation("CreatedBy", fields: [createdBy], references: [id], onDelete: SetNull)
+  user    User[] @relation("UsedBy")
+
+  @@map("invite_codes")
+}
+
+// Analytics table - Track views, scans, installs
+model Analytics {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  eventType  String   @map("event_type") // 'catalog_view', 'product_view', 'qr_scan', 'pwa_install'
+  productId  String?  @map("product_id")
+  metadata   Json?    // Device info, referrer, etc.
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("analytics")
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+}
